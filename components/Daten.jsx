@@ -63,6 +63,28 @@ export function DatenProvider({ user, children }) {
     window.scrollTo(0, 0);
   }, []);
 
+  // Merkt sich, welches Fach zuletzt geöffnet wurde (für "Zuletzt verwendet" auf der Startseite)
+  useEffect(() => {
+    let fid = null;
+    if (view.name === 'fach') fid = view.id;
+    else if (['dokument', 'lernen', 'anwenden'].includes(view.name)) fid = docs.find((d) => d.id === view.id)?.fach_id;
+    if (!fid) return;
+    const jetzt = new Date().toISOString();
+    setFaecher((x) => x.map((f) => (f.id === fid ? { ...f, zuletzt_verwendet: jetzt } : f)));
+    supabase.from('faecher').update({ zuletzt_verwendet: jetzt }).eq('id', fid).then(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  const zuletztVerwendet = (anzahl = 3) => {
+    const zeit = (f) => {
+      const t = [f.zuletzt_verwendet, f.created_at, ...docs.filter((d) => d.fach_id === f.id).map((d) => d.created_at)]
+        .filter(Boolean)
+        .map((s) => new Date(s).getTime());
+      return t.length ? Math.max(...t) : 0;
+    };
+    return [...faecher].sort((a, b) => zeit(b) - zeit(a)).slice(0, anzahl);
+  };
+
   const neuesFach = async (name) => {
     const { data, error } = await supabase.from('faecher').insert({ name, user_id: user.id }).select().single();
     if (error) throw new Error('Fach konnte nicht angelegt werden.');
@@ -133,6 +155,7 @@ export function DatenProvider({ user, children }) {
 
   const wert = {
     kontoLoeschen,
+    zuletztVerwendet,
     user,
     faecher,
     docs,

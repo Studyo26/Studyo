@@ -9,6 +9,8 @@ create table if not exists public.faecher (
   created_at timestamptz not null default now()
 );
 
+alter table public.faecher add column if not exists zuletzt_verwendet timestamptz;
+
 -- Dokumente inkl. KI-Auswertung
 create table if not exists public.dokumente (
   id uuid primary key default gen_random_uuid(),
