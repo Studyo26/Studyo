@@ -12,6 +12,7 @@ import Lernplan from './Lernplan';
 import Zusammenhaenge from './Zusammenhaenge';
 import Upload from './Upload';
 import Einstellungen from './Einstellungen';
+import Rechtliches, { RechtsLinks } from './Rechtliches';
 
 export default function App() {
   const [session, setSession] = useState(undefined);
@@ -62,6 +63,7 @@ function Shell() {
   const [upload, setUpload] = useState(false);
   const [einst, setEinst] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [recht, setRecht] = useState(null);
   const v = D.view;
   const aktiv = ['fach', 'dokument', 'lernen', 'anwenden'].includes(v.name) ? 'faecher' : v.name;
   const name = D.user.user_metadata?.name || '';
@@ -118,6 +120,7 @@ function Shell() {
           <div className="nav side-foot">
             <button onClick={() => setEinst(true)}><span className="ic">⚙</span>Einstellungen</button>
             <button onClick={abmelden}><span className="ic">⎋</span>Abmelden</button>
+            <RechtsLinks onOpen={setRecht} />
           </div>
         </aside>
         <main className="main">
@@ -131,7 +134,8 @@ function Shell() {
         </main>
       </div>
       {upload && <Upload onClose={() => setUpload(false)} />}
-      {einst && <Einstellungen onClose={() => setEinst(false)} />}
+      {einst && <Einstellungen onClose={() => setEinst(false)} onRecht={(a) => { setEinst(false); setRecht(a); }} />}
+      {recht && <Rechtliches art={recht} onClose={() => setRecht(null)} />}
     </div>
   );
 }

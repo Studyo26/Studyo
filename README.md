@@ -58,6 +58,10 @@ In Supabase unter **Authentication → URL Configuration** eintragen:
 
 Sonst führen die Links in den Bestätigungs-Mails ins Leere.
 
+### 5. Impressum und Datenschutz ausfüllen
+
+In [`lib/rechtliches.js`](lib/rechtliches.js) die Platzhalter durch eure Namen, die Kontakt-E-Mail, die Uni und die Lehrveranstaltung ersetzen. Die Texte erscheinen unter „Datenschutz“ und „Impressum“ in der App.
+
 ## Lokal entwickeln (optional)
 
 ```bash

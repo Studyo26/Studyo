@@ -19,7 +19,7 @@
   --bad: #a12a24;
   --po-bg: #dde7ff;
   --po: #2f4fa8;
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: var(--font-inter, 'Inter'), system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -192,6 +192,15 @@ textarea { resize: vertical; min-height: 90px; margin-top: 6px; }
 .edge { stroke: var(--line2); stroke-width: 1.5; }
 .edge.hl { stroke: var(--accent); stroke-width: 2.5; }
 .scroll { overflow-x: auto; }
+
+/* Rechtliches */
+.modal .box.wide { width: min(760px, 100%); }
+.legal { display: grid; gap: 8px; max-width: 68ch; }
+.legal h3 { margin-top: 12px; }
+.legal p, .legal ul { margin: 0; }
+.legal ul { padding-left: 20px; display: grid; gap: 6px; }
+.legal-links { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; }
+.link.inline { display: inline; font-weight: 600; font-size: inherit; }
 
 /* Anmeldung */
 .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

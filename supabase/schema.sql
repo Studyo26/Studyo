@@ -68,6 +68,23 @@ drop policy if exists "eigene dateien hochladen" on storage.objects;
 create policy "eigene dateien hochladen" on storage.objects
   for insert with check (bucket_id = 'dokumente' and (storage.foldername(name))[1] = auth.uid()::text);
 
+-- Eigenes Konto löschen (löscht über "on delete cascade" auch alle Fächer, Dokumente und Einstellungen)
+create or replace function public.konto_loeschen()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'nicht angemeldet';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.konto_loeschen() from public, anon;
+grant execute on function public.konto_loeschen() to authenticated;
+
 drop policy if exists "eigene dateien loeschen" on storage.objects;
 create policy "eigene dateien loeschen" on storage.objects
   for delete using (bucket_id = 'dokumente' and (storage.foldername(name))[1] = auth.uid()::text);

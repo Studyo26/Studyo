@@ -2,8 +2,9 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useDaten } from './Daten';
+import { RechtsLinks } from './Rechtliches';
 
-export default function Einstellungen({ onClose }) {
+export default function Einstellungen({ onClose, onRecht }) {
   const D = useDaten();
   const [name, setName] = useState(D.user.user_metadata?.name || '');
   const [pw, setPw] = useState('');
@@ -11,6 +12,8 @@ export default function Einstellungen({ onClose }) {
   const [fehler, setFehler] = useState('');
   const [loeschen, setLoeschen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [kontoWeg, setKontoWeg] = useState(false);
+  const [bestaetigung, setBestaetigung] = useState('');
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('studyo-theme') || 'system';
@@ -105,8 +108,46 @@ export default function Einstellungen({ onClose }) {
           )}
         </div>
 
+        <div className="grid section">
+          <h3>Konto löschen</h3>
+          <p className="muted small">
+            Löscht dein Konto mit allen Dokumenten, Fächern und Lernständen endgültig. Danach kannst du dich mit dieser E-Mail neu registrieren.
+          </p>
+          {!kontoWeg ? (
+            <div><button className="btn danger-o" onClick={() => setKontoWeg(true)}>Konto löschen …</button></div>
+          ) : (
+            <div className="grid confirm" style={{ padding: 12 }}>
+              <label htmlFor="e-weg" className="small">Tippe LÖSCHEN zur Bestätigung</label>
+              <input id="e-weg" type="text" value={bestaetigung} onChange={(e) => setBestaetigung(e.target.value)} autoComplete="off" />
+              <div className="row">
+                <button
+                  className="btn danger"
+                  disabled={busy || bestaetigung.trim().toUpperCase() !== 'LÖSCHEN'}
+                  onClick={async () => {
+                    setBusy(true);
+                    setFehler('');
+                    try {
+                      await D.kontoLoeschen();
+                    } catch (e) {
+                      setFehler(e.message);
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {busy ? 'Wird gelöscht …' : 'Konto endgültig löschen'}
+                </button>
+                <button className="btn" onClick={() => { setKontoWeg(false); setBestaetigung(''); }}>Abbrechen</button>
+              </div>
+            </div>
+          )}
+        </div>
+
         {info && <div className="ok-box">{info}</div>}
         {fehler && <div className="err">{fehler}</div>}
+
+        <div className="section">
+          <RechtsLinks onOpen={onRecht} />
+        </div>
       </div>
     </div>
   );

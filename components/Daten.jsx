@@ -123,7 +123,16 @@ export function DatenProvider({ user, children }) {
     go('start');
   };
 
+  const kontoLoeschen = async () => {
+    const pfade = docs.map((d) => d.storage_path).filter(Boolean);
+    if (pfade.length) await supabase.storage.from(BUCKET).remove(pfade);
+    const { error } = await supabase.rpc('konto_loeschen');
+    if (error) throw new Error('Konto konnte nicht gelöscht werden. Ist das SQL-Update in Supabase ausgeführt?');
+    await supabase.auth.signOut();
+  };
+
   const wert = {
+    kontoLoeschen,
     user,
     faecher,
     docs,

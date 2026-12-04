@@ -1,4 +1,8 @@
+import { Inter } from 'next/font/google';
 import './globals.css';
+
+// Die Schrift wird beim Build heruntergeladen und von der eigenen Domain ausgeliefert (kein Aufruf bei Google).
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' });
 
 export const metadata = {
   title: 'Studyo',
@@ -14,11 +18,8 @@ const themeScript = `try{var t=localStorage.getItem('studyo-theme');if(t==='ligh
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="de" className={inter.variable} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>{children}</body>

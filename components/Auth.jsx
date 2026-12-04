@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import Rechtliches, { RechtsLinks } from './Rechtliches';
 
 function fehlerText(e) {
   const m = String(e?.message || e || '');
@@ -41,6 +42,7 @@ export default function Auth({ modus: start = 'login' }) {
   const [fehler, setFehler] = useState('');
   const [info, setInfo] = useState('');
   const [busy, setBusy] = useState(false);
+  const [recht, setRecht] = useState(null);
 
   const wechsel = (m) => {
     setModus(m);
@@ -148,7 +150,11 @@ export default function Auth({ modus: start = 'login' }) {
               <Passwort id="reg-pw" value={pw} onChange={setPw} placeholder="Mindestens 8 Zeichen" />
               <label className="check">
                 <input type="checkbox" checked={zustimmung} onChange={(e) => setZustimmung(e.target.checked)} />
-                <span>Ich stimme zu, dass meine hochgeladenen Dokumente zur Auswertung an die KI (Claude von Anthropic) gesendet werden.</span>
+                <span>
+                  Ich habe die{' '}
+                  <button type="button" className="link inline" onClick={() => setRecht('datenschutz')}>Datenschutzerklärung</button>{' '}
+                  gelesen und stimme zu, dass meine Dokumente und Antworten zur Auswertung an die KI Claude (Anthropic, USA) gesendet werden.
+                </span>
               </label>
               {fehler && <div className="err">{fehler}</div>}
               <button className="btn p" disabled={busy}>{busy ? 'Konto wird erstellt …' : 'Konto erstellen'}</button>
@@ -195,8 +201,12 @@ export default function Auth({ modus: start = 'login' }) {
               <button className="btn p" disabled={busy}>Passwort speichern</button>
             </form>
           )}
+          <div style={{ marginTop: 28 }}>
+            <RechtsLinks onOpen={setRecht} />
+          </div>
         </div>
       </div>
+      {recht && <Rechtliches art={recht} onClose={() => setRecht(null)} />}
     </div>
   );
 }
