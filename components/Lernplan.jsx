@@ -59,7 +59,7 @@ export default function Lernplan({ onUpload }) {
         ))}
       </div>
 
-      <div className="grid g2" style={{ marginBottom: 20 }}>
+      <div className="grid g2" style={{ marginBottom: D.faecher.length ? 20 : 0 }}>
         {D.faecher.map((f) => {
           const it = alle.filter((x) => x.d.fach_id === f.id);
           const g = it.filter((x) => x.t.status === 'gelernt').length;

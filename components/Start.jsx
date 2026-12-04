@@ -46,14 +46,22 @@ export default function Start({ onUpload }) {
       )}
 
       <h2>Deine Fächer</h2>
-      <p className="sub" style={{ marginBottom: 14 }}>
-        {fertig.length ? 'Wähle ein Fach, um zu lernen oder anzuwenden.' : 'Noch ist alles leer. Lade ein Dokument hoch, dann füllt sich das passende Fach.'}
-      </p>
-      <div className="grid g2">
-        {D.faecher.map((f) => (
-          <FachKarte key={f.id} f={f} />
-        ))}
-      </div>
+      {D.faecher.length ? (
+        <>
+          <p className="sub" style={{ marginBottom: 14 }}>Wähle ein Fach, um zu lernen oder anzuwenden.</p>
+          <div className="grid g2">
+            {D.faecher.map((f) => (
+              <FachKarte key={f.id} f={f} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="empty" style={{ marginTop: 10 }}>
+          <h3>Noch keine Fächer</h3>
+          <p className="muted">Lade dein erstes Dokument hoch. Studyo erkennt das Fach und legt es automatisch an.</p>
+          <button className="btn p" onClick={onUpload}>Dokument hochladen</button>
+        </div>
+      )}
     </>
   );
 }

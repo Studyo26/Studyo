@@ -55,15 +55,16 @@ export function Faecher({ onUpload }) {
           {fehler && <div className="err" style={{ width: '100%' }}>{fehler}</div>}
         </form>
       )}
-      <div className="grid g2">
-        {D.faecher.map((f) => (
-          <FachKarte key={f.id} f={f} />
-        ))}
-      </div>
-      {!D.docs.length && (
-        <div style={{ marginTop: 20 }}>
-          <button className="btn p" onClick={onUpload}>Erstes Dokument hochladen</button>
+      {D.faecher.length ? (
+        <div className="grid g2">
+          {D.faecher.map((f) => (
+            <FachKarte key={f.id} f={f} />
+          ))}
         </div>
+      ) : (
+        <Leer titel="Noch keine Fächer" text="Lade ein Dokument hoch, dann legt Studyo das passende Fach automatisch an. Oder lege selbst ein Fach an.">
+          <button className="btn p" onClick={onUpload}>Dokument hochladen</button>
+        </Leer>
       )}
     </>
   );
@@ -73,6 +74,9 @@ export function Fach({ id, onUpload }) {
   const D = useDaten();
   const [loeschen, setLoeschen] = useState(null);
   const [fachWeg, setFachWeg] = useState(false);
+  const [umbenennen, setUmbenennen] = useState(false);
+  const [neuName, setNeuName] = useState('');
+  const [fehler, setFehler] = useState('');
   const f = D.faecher.find((x) => x.id === id);
   if (!f) return <Leer titel="Fach nicht gefunden"><button className="btn" onClick={() => D.go('faecher')}>Zu den Fächern</button></Leer>;
   const ds = D.docsVon(f.id);
@@ -82,9 +86,34 @@ export function Fach({ id, onUpload }) {
       <button className="back" onClick={() => D.go('faecher')}>← Alle Fächer</button>
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div className="sp">
-          <h1>{f.name}</h1>
+          {umbenennen ? (
+            <form
+              className="row"
+              style={{ marginBottom: 12 }}
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await D.fachUmbenennen(f.id, neuName);
+                  setUmbenennen(false);
+                  setFehler('');
+                } catch (er) {
+                  setFehler(er.message);
+                }
+              }}
+            >
+              <input type="text" aria-label="Neuer Name des Fachs" value={neuName} onChange={(e) => setNeuName(e.target.value)} style={{ maxWidth: 420, fontSize: 18 }} autoFocus />
+              <button className="btn p">Speichern</button>
+              <button type="button" className="btn" onClick={() => { setUmbenennen(false); setFehler(''); }}>Abbrechen</button>
+              {fehler && <div className="err" style={{ width: '100%' }}>{fehler}</div>}
+            </form>
+          ) : (
+            <h1>{f.name}</h1>
+          )}
           <p className="sub">{ds.length ? 'Wähle ein Dokument zum Lernen oder Anwenden.' : 'In diesem Fach liegt noch nichts.'}</p>
         </div>
+        {!umbenennen && !fachWeg && (
+          <button className="btn" onClick={() => { setNeuName(f.name); setUmbenennen(true); }}>Umbenennen</button>
+        )}
         {!fachWeg ? (
           <button className="btn" onClick={() => setFachWeg(true)}>Fach löschen</button>
         ) : (

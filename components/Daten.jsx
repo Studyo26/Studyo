@@ -1,8 +1,6 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase, BUCKET } from '@/lib/supabase';
-
-const STANDARD_FAECHER = ['Software Engineering', 'Organisation & Personalpolitik', 'Investition und Finanzierung', 'Datenbanken'];
 
 const Ctx = createContext(null);
 export const useDaten = () => useContext(Ctx);
@@ -20,7 +18,6 @@ export function DatenProvider({ user, children }) {
   const [laden, setLaden] = useState(true);
   const [fehler, setFehler] = useState('');
   const [view, setView] = useState({ name: 'start' });
-  const standardAngelegt = useRef(false);
 
   const neuLaden = useCallback(async () => {
     setFehler('');
@@ -34,16 +31,7 @@ export function DatenProvider({ user, children }) {
       setLaden(false);
       return;
     }
-    let fl = f.data || [];
-    if (!fl.length && !standardAngelegt.current) {
-      standardAngelegt.current = true;
-      const ins = await supabase
-        .from('faecher')
-        .insert(STANDARD_FAECHER.map((name) => ({ name, user_id: user.id })))
-        .select();
-      fl = ins.data || [];
-    }
-    setFaecher(fl);
+    setFaecher(f.data || []);
     setDocs(d.data || []);
     if (e.data) setEinst({ pruefung: e.data.pruefung || plusTage(70), stunden: e.data.stunden || 2, cross_links: e.data.cross_links || [] });
     setLaden(false);
@@ -80,6 +68,15 @@ export function DatenProvider({ user, children }) {
     if (error) throw new Error('Fach konnte nicht angelegt werden.');
     setFaecher((x) => [...x, data]);
     return data;
+  };
+
+  const fachUmbenennen = async (id, name) => {
+    const n = String(name || '').trim();
+    if (!n) throw new Error('Der Name darf nicht leer sein.');
+    if (faecher.some((f) => f.id !== id && f.name.toLowerCase() === n.toLowerCase())) throw new Error('Dieses Fach gibt es schon.');
+    const { error } = await supabase.from('faecher').update({ name: n }).eq('id', id);
+    if (error) throw new Error('Fach konnte nicht umbenannt werden.');
+    setFaecher((x) => x.map((f) => (f.id === id ? { ...f, name: n } : f)));
   };
 
   const fachLoeschen = async (id) => {
@@ -138,6 +135,7 @@ export function DatenProvider({ user, children }) {
     go,
     neuLaden,
     neuesFach,
+    fachUmbenennen,
     fachLoeschen,
     docAendern,
     docLoeschen,

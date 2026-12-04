@@ -53,6 +53,8 @@ drop policy if exists "eigene einstellungen" on public.einstellungen;
 create policy "eigene einstellungen" on public.einstellungen
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+grant select, insert, update, delete on public.faecher, public.dokumente, public.einstellungen to authenticated;
+
 -- Speicher für hochgeladene Dateien (privat, max. 50 MB)
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('dokumente', 'dokumente', false, 52428800)
